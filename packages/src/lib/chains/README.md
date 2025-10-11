@@ -24,7 +24,7 @@ The `chain-provider.ts` file implements the `DropWeb3` class, which serves as an
 
 ## Class: `DropWeb3`
 
-### Properties:
+### Properties
 
 - **`axiosInstance`**: HTTP client instance for API integration.
 - **`network`**: Specifies the blockchain network (e.g., Mainnet or Testnet).
@@ -72,7 +72,7 @@ Fetches wallet information and handles user authentication.
 
 The `chainMapping` property defines supported chains and networks, associating them with their respective providers.
 
-### Supported Chains:
+### Supported Chains
 
 - **EVM Chains**:
 
@@ -99,7 +99,7 @@ The `chainMapping` property defines supported chains and networks, associating t
 
 ## Error Handling
 
-### Custom Exceptions:
+### Custom Exceptions
 
 - **`WalletNotFoundException`**: Thrown if no wallet provider is found.
 - **`MetaMaskNotFoundException`**: Raised if MetaMask is not installed.
@@ -109,7 +109,7 @@ The `chainMapping` property defines supported chains and networks, associating t
 - **`ChainNotImplementedException`**: Indicates the specified chain and network are not implemented.
 - **`WalletError`**: Generic error for wallet-related issues.
 
-### Logging and Feedback:
+### Logging and Feedback
 
 - Errors are logged to the console and displayed via modal feedback.
 
