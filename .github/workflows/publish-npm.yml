@@ -1,0 +1,74 @@
+name: Publish to npm
+
+on:
+  release:
+    types: [published]
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Use npm cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.npm
+            .nx/cache
+          key: npm-${{ runner.os }}-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            npm-${{ runner.os }}-
+
+      - name: Install deps (root)
+        run: npm ci
+
+      - name: Build with Nx
+        env:
+          NX_DAEMON: 'false'
+        run: npx nx build droplinked-web3-kit --verbose
+
+      - name: Show built package.json
+        run: cat dist/packages/droplinked-web3-kit/package.json
+
+      - name: Determine versions (dist vs npm)
+        id: ver
+        run: |
+          DIST_PKG=dist/packages/droplinked-web3-kit/package.json
+          DIST_VERSION=$(node -p "require('./'+process.env.DIST_PKG).version" 2>/dev/null || true)
+          PKG_NAME=$(node -p "require('./'+process.env.DIST_PKG).name" 2>/dev/null || true)
+          NPM_VERSION=$(npm view "$PKG_NAME" version 2>/dev/null || echo "0.0.0")
+          echo "dist_version=$DIST_VERSION" >> $GITHUB_OUTPUT
+          echo "pkg_name=$PKG_NAME" >> $GITHUB_OUTPUT
+          echo "npm_version=$NPM_VERSION" >> $GITHUB_OUTPUT
+        env:
+          DIST_PKG: dist/packages/droplinked-web3-kit/package.json
+
+      - name: Skip if same version already on npm
+        if: steps.ver.outputs.dist_version == steps.ver.outputs.npm_version
+        run: |
+          echo "Version ${{ steps.ver.outputs.dist_version }} already exists on npm for ${{ steps.ver.outputs.pkg_name }}. Skipping publish."
+          exit 0
+
+      - name: Publish to npm (public + provenance)
+        working-directory: dist/packages/droplinked-web3-kit
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          npm publish --access public --provenance
