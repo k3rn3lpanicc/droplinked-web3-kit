@@ -45,12 +45,12 @@ jobs:
         run: npx nx build droplinked-web3-kit --verbose
 
       - name: Show built package.json
-        run: cat dist/packages/droplinked-web3-kit/package.json
+        run: cat dist/packages/package.json
 
       - name: Determine versions (dist vs npm)
         id: ver
         run: |
-          DIST_PKG=dist/packages/droplinked-web3-kit/package.json
+          DIST_PKG=dist/packages/package.json
           DIST_VERSION=$(node -p "require('./'+process.env.DIST_PKG).version" 2>/dev/null || true)
           PKG_NAME=$(node -p "require('./'+process.env.DIST_PKG).name" 2>/dev/null || true)
           NPM_VERSION=$(npm view "$PKG_NAME" version 2>/dev/null || echo "0.0.0")
@@ -58,7 +58,7 @@ jobs:
           echo "pkg_name=$PKG_NAME" >> $GITHUB_OUTPUT
           echo "npm_version=$NPM_VERSION" >> $GITHUB_OUTPUT
         env:
-          DIST_PKG: dist/packages/droplinked-web3-kit/package.json
+          DIST_PKG: dist/packages/package.json
 
       - name: Skip if same version already on npm
         if: steps.ver.outputs.dist_version == steps.ver.outputs.npm_version
@@ -67,7 +67,7 @@ jobs:
           exit 0
 
       - name: Publish to npm (public + provenance)
-        working-directory: dist/packages/droplinked-web3-kit
+        working-directory: dist/packages
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
