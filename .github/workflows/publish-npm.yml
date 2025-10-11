@@ -67,7 +67,7 @@ jobs:
           exit 0
 
       - name: Publish to npm (public, no provenance)
-        working-directory: dist/packages/droplinked-web3-kit
+        working-directory: dist/packages
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
