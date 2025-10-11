@@ -37,7 +37,7 @@ jobs:
             npm-${{ runner.os }}-
 
       - name: Install deps (root)
-        run: npm ci
+        run: npm ci --legacy-peer-deps
 
       - name: Build with Nx
         env:
