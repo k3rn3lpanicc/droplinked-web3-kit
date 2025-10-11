@@ -9,6 +9,61 @@ interface IgetLink {
     isTestnet: boolean;
 }
 
+type Product = {
+    id: string;
+    title: string;
+    slug: string;
+    description: string;
+    collectionId: string;
+    shopId: string;
+    type: "digital" | "physical" | "pod";
+    status: "published" | "draft" | "archived" | string;
+    tags: string[];
+    images: {
+        original: string;
+        thumbnail: string;
+        alt: string;
+    }[];
+    defaultImageIndex: number;
+    isVisible: boolean;
+    publishAt: string;
+    isPurchasable: boolean;
+    sortOrder: number;
+    affiliate: {
+        enabled: boolean;
+        commissionPercent: number | null;
+    };
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    properties: { [key: string]: any }[];
+    deletedAt: string | null;
+    skuIds: string[];
+    skus: {
+        id: string;
+        type: "digital" | "physical";
+        price: number;
+        rawPrice: number | null;
+        royalty: number;
+        inventory: {
+            policy: boolean;
+            quantity: number;
+        };
+        externalId: string;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        attributes: { [key: string]: any }[];
+        dimensions: {
+            width: number;
+            length: number;
+            height: number;
+            weight: number | null;
+        };
+        record: {
+            status: "pending" | "active" | "disabled" | string;
+        };
+    }[];
+    createdAt: string;
+    updatedAt: string;
+};
+
 export const hashkeyModel = {
     getLink: ({ blockchain, hashkey, isTestnet }: IgetLink) => {
         switch (blockchain) {
@@ -84,7 +139,7 @@ export async function getShopInfo(
     };
 }
 
-export async function getProductData(productId: string, axiosInstance: KyInstance) {
+export async function getProductData(productId: string, axiosInstance: KyInstance): Promise<Product> {
     return (
         (await (
             await axiosInstance.get(
@@ -100,17 +155,26 @@ export async function transformProductData(productId: string, axiosInstance: KyI
     skuData: ISKUDetails[]
 }> {
     const productData = await getProductData(productId, axiosInstance);
-    // TODO: Do the transformation here
+    if (!productData || productData.skus.length === 0) {
+        throw new Error('Product not found or no SKUs available');
+    }
     return {
         productData: {
             acceptsManageWallet: true,
-            commission: 0,
+            commission: productData.affiliate.commissionPercent || 0,
             description: productData.description,
             productTitle: productData.title,
-            royalty: 0,
-            type: ProductType[productData.product_type as keyof typeof ProductType] || ProductType.DIGITAL,
+            royalty: productData.skus[0].royalty || 0,
+            type: ProductType[productData.type.toUpperCase() as keyof typeof ProductType] || ProductType.DIGITAL,
         },
-        skuData: []
+        skuData: productData.skus.map((sku) => {
+            return {
+                amount: sku.inventory.quantity,
+                imageUrl: productData.images[productData.defaultImageIndex]?.original || '',
+                skuID: sku.id,
+                skuProperties: sku.attributes || {},
+            };
+        })
     };
 }
 
