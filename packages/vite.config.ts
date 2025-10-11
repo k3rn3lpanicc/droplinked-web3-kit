@@ -8,7 +8,7 @@ import { nodePolyfills } from 'vite-plugin-node-polyfills';
 
 export default defineConfig({
   root: __dirname,
-  cacheDir: '../../node_modules/.vite/packages/droplinked-web3-webpack',
+  cacheDir: '../../node_modules/.vite/packages',
 
   plugins: [
     nxViteTsPaths(),
@@ -30,7 +30,7 @@ export default defineConfig({
   // Configuration for building your library.
   // See: https://vitejs.dev/guide/build.html#library-mode
   build: {
-    outDir: '../../dist/packages/droplinked-web3-webpack',
+    outDir: '../../dist/packages',
     emptyOutDir: true,
     reportCompressedSize: true,
     commonjsOptions: {
@@ -39,7 +39,7 @@ export default defineConfig({
     lib: {
       // Could also be a dictionary or array of multiple entry points.
       entry: 'src/index.ts',
-      name: 'droplinked-web3-webpack',
+      name: 'droplinked-web3-kit',
       fileName: 'index',
       // Change this to the formats you want to support.
       // Don't forget to update your package.json as well.
@@ -59,7 +59,7 @@ export default defineConfig({
 
     reporters: ['default'],
     coverage: {
-      reportsDirectory: '../../coverage/packages/droplinked-web3-webpack',
+      reportsDirectory: '../../coverage/packages',
       provider: 'v8',
     },
   },

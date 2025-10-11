@@ -1,7 +1,7 @@
 {
-  "name": "droplinked-web3-webpack",
+  "name": "droplinked-web3-kit",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "packages/droplinked-web3-webpack/src",
+  "sourceRoot": "packages/src",
   "projectType": "library",
   "release": {
     "version": {
@@ -17,10 +17,10 @@
       "executor": "@nx/vite:build",
       "outputs": ["{options.outputPath}"],
       "options": {
-        "outputPath": "dist/packages/droplinked-web3-webpack",
-        "main": "packages/droplinked-web3-webpack/src/index.ts",
-        "tsConfig": "packages/droplinked-web3-webpack/tsconfig.lib.json",
-        "assets": ["packages/droplinked-web3-webpack/*.md"]
+        "outputPath": "dist/packages",
+        "main": "packages/src/index.ts",
+        "tsConfig": "packages/tsconfig.lib.json",
+        "assets": ["packages/*.md"]
       }
     },
     "nx-release-publish": {
