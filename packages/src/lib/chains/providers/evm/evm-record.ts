@@ -58,14 +58,7 @@ async function prepareRecordData(
   modalInterface.waiting('Uploading metadata...');
 
   const properties = {
-    _id: recordData.skuProperties['_id'],
-    ownerID: recordData.skuProperties['ownerID'],
-    price: recordData.skuProperties['price'],
-    quantity: recordData.skuProperties['quantity'],
-    externalID: recordData.skuProperties['externalID'],
-    options: recordData.skuProperties['options'],
-    royalty: recordData.skuProperties['royalty'],
-    createdAt: recordData.skuProperties['createdAt'],
+    ...recordData.skuProperties
   };
 
   const metadata = {

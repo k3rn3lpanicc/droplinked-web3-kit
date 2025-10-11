@@ -172,7 +172,7 @@ export async function transformProductData(productId: string, axiosInstance: KyI
                 amount: sku.inventory.quantity,
                 imageUrl: productData.images[productData.defaultImageIndex]?.original || '',
                 skuID: sku.id,
-                skuProperties: sku.attributes || {},
+                skuProperties: sku,
             };
         })
     };
