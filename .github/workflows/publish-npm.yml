@@ -66,9 +66,9 @@ jobs:
           echo "Version ${{ steps.ver.outputs.dist_version }} already exists on npm for ${{ steps.ver.outputs.pkg_name }}. Skipping publish."
           exit 0
 
-      - name: Publish to npm (public + provenance)
-        working-directory: dist/packages
+      - name: Publish to npm (public, no provenance)
+        working-directory: dist/packages/droplinked-web3-kit
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
-          npm publish --access public --provenance
+          npm publish --access public
