@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'packages/package.json'
+      - '.github/workflows/publish-npm.yml'
   pull_request:
     branches: [main]
     paths:
@@ -74,4 +75,4 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
-          npm publish --access public
+          npm publish
