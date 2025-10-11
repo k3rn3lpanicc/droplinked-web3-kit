@@ -2,8 +2,13 @@ name: Publish to npm
 
 on:
   push:
-    tags:
-      - 'v*'
+    branches: [main]
+    paths:
+      - 'packages/package.json'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'packages/package.json'
   workflow_dispatch: {}
 
 permissions:
