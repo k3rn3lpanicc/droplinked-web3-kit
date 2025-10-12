@@ -101,6 +101,8 @@ export async function recordProduct(
     );
   }
 
+  console.log({ nftContract, shopContractAddress })
+
   const signer = chainConfig.provider.getSigner();
 
   modalInterface.waiting('Connecting to wallet...');
@@ -155,22 +157,28 @@ export async function recordProduct(
       throw new Error('Transaction Rejected');
     }
     try {
-      const err = contract.interface.parseError(e.data);
-      if (err.name === 'OwnableUnauthorizedAccount') {
-        context.modalInterface.error('You are not the owner of the shop');
-        throw new Unauthorized(
-          'record',
-          chainConfig.address,
-          shopContractAddress
-        );
+      if (e.data && e.data !== '0x') {
+        const err = contract.interface.parseError(e.data);
+        if (err.name === 'OwnableUnauthorizedAccount') {
+          context.modalInterface.error('You are not the owner of the shop');
+          throw new Unauthorized(
+            'record',
+            chainConfig.address,
+            shopContractAddress
+          );
+        } else {
+          context.modalInterface.error(err.name);
+        }
+        context.modalInterface.error(e);
+        throw e;
       } else {
-        context.modalInterface.error(err.name);
+        modalInterface.error("Transaction reverted without reason");
+        throw e;
       }
-      context.modalInterface.error(e);
-      throw e;
     } catch (error) {
       modalInterface.error(`Unexpected error: ${error}`);
       throw error;
     }
+
   }
 }

@@ -73,7 +73,6 @@ type PurchaseData = {
 type RecordResponse = {
   transactionHash: string;
   productId?: Uint256;
-  amountRecorded?: Uint256;
   transactionId: string;
 };
 

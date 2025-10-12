@@ -134,8 +134,8 @@ export async function getShopInfo(
         };
     }
     return {
-        nftContractAddress: result[0].deployedShopAddress,
-        shopContractAddress: result[0].deployedNFTAddress,
+        nftContractAddress: result[0].deployedNFTAddress,
+        shopContractAddress: result[0].deployedShopAddress,
     };
 }
 
@@ -143,11 +143,11 @@ export async function getProductData(productId: string, axiosInstance: KyInstanc
     return (
         (await (
             await axiosInstance.get(
-                `product/public/${productId}`,
+                `product-v2/public/${productId}`,
             )
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
         ).json()) as any
-    ).data.data
+    ).data
 }
 
 export async function transformProductData(productId: string, axiosInstance: KyInstance): Promise<{
@@ -181,9 +181,11 @@ export async function transformProductData(productId: string, axiosInstance: KyI
 export async function web3Callback(transactionHash: string, chain: string, network: string, callbackUrl: string) {
     const headers = {
         'X-API-KEY': 'ho8homr9e8p4fwii7tjiz41xs4hlbl2h4i',
+
     };
     const axiosInstance: KyInstance = ky.create({
-        headers
+        headers,
+        prefixUrl: network === 'TESTNET' ? 'https://web3dev.droplinked.com/' : 'https://web3.droplinked.com/',
     });
 
     return (
@@ -202,7 +204,7 @@ export async function web3Callback(transactionHash: string, chain: string, netwo
             )
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
         ).json()) as any
-    ).data.data
+    ).data
 }
 
 export async function startRecord(productId: string, skuIds: string[], shopId: string, chain: Chain, uris: string[], axiosInstance: KyInstance) {
@@ -218,6 +220,8 @@ export async function startRecord(productId: string, skuIds: string[], shopId: s
                             "productId": productId,
                             "skuIds": skuIds
                         },
+                        'productId': productId,
+                        "skuIds": skuIds,
                         "metadata": {},
                         "shopId": shopId,
                         "txType": "RECORD",
@@ -226,7 +230,7 @@ export async function startRecord(productId: string, skuIds: string[], shopId: s
             )
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
         ).json()) as any
-    ).data.data.id
+    ).data.id
 }
 
 export async function startPayment(orderId: string, tokenType: string, paymentType: string, walletAddress: string, shopId: string, axiosInstance: KyInstance) {

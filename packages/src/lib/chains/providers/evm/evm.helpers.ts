@@ -9,18 +9,15 @@ export async function uploadMetadata(
   skuID: string,
   axiosInstance: KyInstance
 ) {
-  if (typeof metadata == typeof {} || typeof metadata == typeof []) {
-    metadata = JSON.stringify(metadata);
-  }
   const res = await ((
-    await axiosInstance.patch(`uploader/cdn-upload-json`, {
+    await axiosInstance.post(`uploader/cdn-upload-json`, {
       json: {
         data: metadata,
         key: `record-metadata/${skuID}.json`
       },
     })
   ).json() as any);
-  return res.data;
+  return res.url;
 }
 
 
@@ -32,7 +29,23 @@ export async function updateUris(
   const res = await ((
     await axiosInstance.put(`web3/record/transactions/${txId}/uris`, {
       json: {
-        uris
+        uris,
+      },
+    })
+  ).json() as any);
+  return res.data;
+}
+
+
+export async function updateHash(
+  txId: string,
+  transactionHash: string,
+  axiosInstance: KyInstance
+) {
+  const res = await ((
+    await axiosInstance.put(`web3/record/transactions/${txId}/hash`, {
+      json: {
+        transactionHash,
       },
     })
   ).json() as any);

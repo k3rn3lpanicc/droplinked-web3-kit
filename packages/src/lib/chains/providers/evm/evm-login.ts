@@ -17,7 +17,7 @@ const chainNames = {
       chainName: 'Smart Chain - Testnet',
       chainId: '0x61',
       nativeCurrency: { name: 'TBNB', decimals: 18, symbol: 'tBNB' },
-      rpcUrls: ['https://data-seed-prebsc-1-s1.binance.org:8545/'],
+      rpcUrls: ['https://bsc-testnet-dataseed.bnbchain.org/'],
     },
     [Network.MAINNET]: {
       chainName: 'Smart Chain',
