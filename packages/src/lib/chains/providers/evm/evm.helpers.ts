@@ -102,7 +102,7 @@ export async function getNonce(
     (await (
       await axiosInstance.get(`web3/auth/nonce?wallet=${walletAddress}`)
     ).json()) as any
-  ).data as number;
+  ) as number;
 }
 
 export async function checkWallet(signer: ethers.Signer, address: string) {
