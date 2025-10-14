@@ -100,7 +100,7 @@ export async function getNonce(
 ): Promise<number> {
   return (
     (await (
-      await axiosInstance.get(`auth/nonce?wallet=${walletAddress}`)
+      await axiosInstance.get(`web3/auth/nonce?wallet=${walletAddress}`)
     ).json()) as any
   ).data as number;
 }
