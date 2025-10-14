@@ -28,7 +28,7 @@ import { FieldNotFound, WalletNotFoundException, Web3CallbackFailed } from '../.
 import { IWeb3Context } from '../../dto/interfaces/web3-context.interface';
 import { IChainProvider } from '../../dto/interfaces/chain-provider.interface';
 import { IDeployShop } from '../../dto/interfaces/deploy-shop.interface';
-import { getAirdropData, getCartData, updateHash, updateUris } from './evm.helpers';
+import { getAirdropData, getCartData, getTransactionLink, updateHash, updateUris } from './evm.helpers';
 import { IChainPayment } from '../../dto/interfaces/chain-payment.interface';
 import { droplinked_payment } from './evm-payments';
 import { ILoginResult } from '../../dto/interfaces/login-result.interface';
@@ -319,7 +319,13 @@ export class EVMProvider implements IChainProvider {
     if (!callbackResults) {
       throw new Web3CallbackFailed(`txHash: ${result.transactionHash}`);
     }
-    return { ...result, transactionId: txId };
+    return {
+      ...result, transactionId: txId, transactionHashUrl: getTransactionLink({
+        blockchain: this.chain,
+        transactionHash: result.transactionHash,
+        isTestnet: this.network !== Network.MAINNET,
+      })
+    };
   }
 
   setShopId(shopId: string): IChainProvider {
