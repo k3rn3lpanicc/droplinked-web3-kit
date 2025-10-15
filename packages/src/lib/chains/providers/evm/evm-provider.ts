@@ -228,7 +228,7 @@ export class EVMProvider implements IChainProvider {
     //   await changeChain(ethereum, this.chain, this.network);
     // }
     if (
-      String(accounts[0]).toLocaleLowerCase() !== _address.toLocaleLowerCase()
+      String(accounts[0]).toLocaleLowerCase() !== _address.toLocaleLowerCase() && _address !== ''
     ) {
       this.modalInterface.waiting(
         'Change your account based on the one you used to login...'
