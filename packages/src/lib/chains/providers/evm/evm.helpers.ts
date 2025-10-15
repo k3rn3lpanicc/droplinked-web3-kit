@@ -65,7 +65,7 @@ export async function getCartData(
         `web3/payment/distribution/${orderID}/${tokenType}/${paymentType}/${walletAddress}`
       )
     ).json()) as any
-  ).data;
+  );
   return {
     paymentData: result.data as IChainPayment,
     orderID: result.orderID,
