@@ -362,7 +362,6 @@ export class EVMProvider implements IChainProvider {
       orderID,
       paymentToken,
       paymentType,
-      this.address,
       this.axiosInstance
     );
     const paymentData: IChainPayment = paymentDetails.paymentData;

@@ -56,13 +56,12 @@ export async function getCartData(
   orderID: string,
   tokenType: string,
   paymentType: string,
-  walletAddress: string,
   axiosInstance: KyInstance
 ): Promise<{ paymentData: IChainPayment; orderID: string }> {
   const result = (
     (await (
       await axiosInstance.get(
-        `web3/payment/distribution/${orderID}/${tokenType}/${paymentType}/${walletAddress}`
+        `web3/payment/distribution/${orderID}/${tokenType}/${paymentType}`
       )
     ).json()) as any
   );
