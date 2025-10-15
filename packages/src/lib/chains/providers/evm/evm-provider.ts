@@ -373,7 +373,6 @@ export class EVMProvider implements IChainProvider {
       paymentData
     );
 
-    // TODO: set the callback url
     const callbackResults = await web3Callback(result.transactionHash, this.chain, Network[this.network], `${this.getBaseUrl()}/web3/payment/callback`);
     if (!callbackResults) {
       throw new Web3CallbackFailed(`txHash: ${result.transactionHash}`);

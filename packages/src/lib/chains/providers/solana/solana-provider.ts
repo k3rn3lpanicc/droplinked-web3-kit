@@ -17,6 +17,8 @@ import {
   IChainPayment,
   AccountAccessDeniedException,
   WalletError,
+  FieldNotFound,
+  Web3CallbackFailed,
 } from '../../../web3';
 import { ChainWallet, Network } from '../../dto/chains';
 import { IChainProvider } from '../../dto/interfaces/chain-provider.interface';
@@ -40,6 +42,7 @@ import { getWallets, Wallet } from '@wallet-standard/core'
 import { TransactionMessage } from '@solana/web3.js';
 import { VersionedTransaction } from '@solana/web3.js';
 import { bs58 } from '@coral-xyz/anchor/dist/cjs/utils/bytes';
+import { startPayment, web3Callback } from '../../dto/helpers/get-shop-info';
 
 
 /**
@@ -351,6 +354,16 @@ export class SolanaProvider implements IChainProvider {
     }
   }
 
+  getBaseUrl() {
+    if (this.network === Network.MAINNET)
+      return 'https://apiv3.droplinked.com';
+    else if (this.network === Network.TESTNET)
+      return 'https://apiv3dev.droplinked.com';
+
+    return 'http://127.0.0.1:3000';
+  }
+
+
   /**
    * Processes a payment transaction for multiple recipients using the specified SPL token
    * 
@@ -364,14 +377,20 @@ export class SolanaProvider implements IChainProvider {
   ): Promise<{ transactionHash: string; cryptoAmount: any; orderID: string; transactionId: string }> {
     try {
 
-      // 1) Fetch cart/meta from your backend (unchanged)
-      const { paymentData, orderID } = await getCartData(
-        data.orderID,
-        data.paymentToken,
-        data.paymentType,
+      const { orderID, paymentToken, paymentType } = data;
+      if (!this.shopId) throw new FieldNotFound('shopId');
+      const txId = await startPayment(orderID, paymentToken, paymentType, this.address, this.shopId, this.axiosInstance);
+      const paymentDetails = await getCartData(
+        orderID,
+        paymentToken,
+        paymentType,
         this.axiosInstance
-      )
+      );
+      const paymentData: IChainPayment = paymentDetails.paymentData;
+
       const { tbdReceivers, tbdValues, totalPrice, tokenAddress } = paymentData
+
+      console.log({ paymentData });
 
       // 2) Build Solana connection
       const connection = this.getConnection()
@@ -380,9 +399,12 @@ export class SolanaProvider implements IChainProvider {
       // 3) Connect via Wallet Standard (MetaMask Solana Snap or any compatible wallet)
       const { wallet, account, publicKey: senderPublicKey } = await this.connectWalletOrThrow()
 
+      console.log({ wallet, account, senderPublicKey });
+
       // 4) Token mint & program/decimals
       const mintPublicKey = new PublicKey(tokenAddress as string)
       const { programId, decimals } = await this.getMintProgramAndDecimals(connection, mintPublicKey)
+      console.log({ programId, decimals });
       // 5) Prepare recipients/ATAs & create-ATA instructions (idempotent)
       const recipientPKs = tbdReceivers.map((r: string) => new PublicKey(r))
       const fromATA = getAssociatedTokenAddressSync(
@@ -514,11 +536,13 @@ export class SolanaProvider implements IChainProvider {
       await connection
         .confirmTransaction({ signature, blockhash, lastValidBlockHeight }, 'confirmed');
 
+      // TODO: add web3 callback here
+
       return {
         transactionHash: signature,
         cryptoAmount: totalPrice,
         orderID,
-        transactionId: '',
+        transactionId: txId,
       }
     } catch (error) {
       console.error('Payment error:', error)
