@@ -369,7 +369,6 @@ export class SolanaProvider implements IChainProvider {
         data.orderID,
         data.paymentToken,
         data.paymentType,
-        this.address,
         this.axiosInstance
       )
       const { tbdReceivers, tbdValues, totalPrice, tokenAddress } = paymentData

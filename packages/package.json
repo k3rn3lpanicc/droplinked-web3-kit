@@ -15,6 +15,6 @@
   },
   "main": "./index.js",
   "module": "./index.mjs",
-  "typings": "./index.d.ts",
-  "private": false
+  "private": false,
+  "typings": "./index.d.ts"
 }
