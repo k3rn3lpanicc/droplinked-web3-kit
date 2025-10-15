@@ -387,7 +387,6 @@ export class EVMProvider implements IChainProvider {
       orderID,
       token,
       paymentType,
-      this.address,
       this.axiosInstance
     );
   }
