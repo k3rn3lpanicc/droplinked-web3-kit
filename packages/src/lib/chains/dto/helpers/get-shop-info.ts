@@ -249,7 +249,7 @@ export async function startPayment(orderId: string, tokenType: string, paymentTy
             )
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
         ).json()) as any
-    ).data.data
+    ).data.id
 }
 
 export async function sendRecordAllToBackend(chain: Chain, body: {
