@@ -313,7 +313,7 @@ export class EVMProvider implements IChainProvider {
       skuData
     );
     await updateUris(txId, result.metadataUrls, this.axiosInstance);
-    await updateHash(txId, result.transactionHash, this.axiosInstance);
+    await updateHash("record", txId, result.transactionHash, this.axiosInstance);
     const callbackUrl = `${this.getBaseUrl()}/web3/record/callback/events/${txId}`;
     const callbackResults = await web3Callback(result.transactionHash, this.chain, Network[this.network], callbackUrl);
     if (!callbackResults) {
@@ -372,6 +372,8 @@ export class EVMProvider implements IChainProvider {
       this.getContext(),
       paymentData
     );
+
+    await updateHash("payment", txId, result.transactionHash, this.axiosInstance);
 
     const callbackResults = await web3Callback(result.transactionHash, this.chain, Network[this.network], `${this.getBaseUrl()}/web3/payment/callback`);
     if (!callbackResults) {

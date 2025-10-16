@@ -38,12 +38,13 @@ export async function updateUris(
 
 
 export async function updateHash(
+  transactionType: "record" | "payment",
   txId: string,
   transactionHash: string,
   axiosInstance: KyInstance
 ) {
   const res = await ((
-    await axiosInstance.put(`web3/record/transactions/${txId}/hash`, {
+    await axiosInstance.put(`web3/${transactionType}/transactions/${txId}/hash`, {
       json: {
         transactionHash,
       },

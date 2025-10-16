@@ -24,7 +24,7 @@ import { ChainWallet, Network } from '../../dto/chains';
 import { IChainProvider } from '../../dto/interfaces/chain-provider.interface';
 import { ILoginResult } from '../../dto/interfaces/login-result.interface';
 import { IPaymentInputs } from '../../dto/interfaces/payment-interface';
-import { getCartData, getNonce } from '../evm/evm.helpers';
+import { getCartData, getNonce, updateHash } from '../evm/evm.helpers';
 import {
   clusterApiUrl,
   Connection,
@@ -536,7 +536,7 @@ export class SolanaProvider implements IChainProvider {
       await connection
         .confirmTransaction({ signature, blockhash, lastValidBlockHeight }, 'confirmed');
 
-      // TODO: add web3 callback here
+      await updateHash("payment", txId, signature, this.axiosInstance);
 
       return {
         transactionHash: signature,
