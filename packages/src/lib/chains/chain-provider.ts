@@ -162,7 +162,14 @@ export class DropWeb3 {
       );
     }
 
-    const { nftContractAddress, shopContractAddress } = await getShopInfo(chain, this.shopId, this.axiosInstance);
+    let nftContractAddress = '';
+    let shopContractAddress = '';
+
+    if (this.shopId !== '') {
+      const res = await getShopInfo(chain, this.shopId, this.axiosInstance);
+      nftContractAddress = res.nftContractAddress;
+      shopContractAddress = res.shopContractAddress;
+    }
 
     console.log("Started with: ", {
       nftContractAddress, shopContractAddress
