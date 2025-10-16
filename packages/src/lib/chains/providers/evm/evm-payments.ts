@@ -137,7 +137,7 @@ export const droplinked_payment = async function (
   }
 
   const signerAddress = (await signer.getAddress()).toLowerCase();
-  if (signerAddress !== address.toLowerCase()) {
+  if (signerAddress !== address.toLowerCase() && address !== '') {
     throw new Unauthorized('droplinked_payment', signerAddress, address);
   }
 
