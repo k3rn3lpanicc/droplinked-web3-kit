@@ -375,7 +375,7 @@ export class EVMProvider implements IChainProvider {
 
     await updateHash("payment", txId, result.transactionHash, this.axiosInstance);
 
-    const callbackResults = await web3Callback(result.transactionHash, this.chain, Network[this.network], `${this.getBaseUrl()}/web3/payment/callback`);
+    const callbackResults = await web3Callback(result.transactionHash, this.chain, Network[this.network], `${this.getBaseUrl()}/web3/payment/callback/${txId}/${result.transactionHash}`);
     if (!callbackResults) {
       throw new Web3CallbackFailed(`txHash: ${result.transactionHash}`);
     }
