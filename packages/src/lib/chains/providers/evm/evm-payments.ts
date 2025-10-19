@@ -96,8 +96,8 @@ export const droplinked_payment = async function (
   data: IChainPayment
 ) {
   const { modalInterface } = web3Context;
-  const { provider, chain, network, address } = chainConfig;
-
+  const { provider, chain, network } = chainConfig;
+  let { address } = chainConfig;
   if (!data.tbdReceivers.every(isAddress)) {
     throw new InvalidParametersException('Invalid receiver address found');
   }
@@ -109,6 +109,10 @@ export const droplinked_payment = async function (
   data.chainLinkRoundId = data.chainLinkRoundId || '0';
 
   const signer = provider.getSigner();
+
+  if (address === '') {
+    address = await signer.getAddress();
+  }
 
   modalInterface.waiting('Got signer...');
 
