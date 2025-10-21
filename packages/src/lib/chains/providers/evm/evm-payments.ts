@@ -103,8 +103,9 @@ export const droplinked_payment = async function (
   }
 
   data.chainLinkRoundId = data.chainLinkRoundId || '0';
+  const isCustom = data.tokenAddress && data.tokenAddress !== ZERO_ADDRESS;
 
-  if (data.chainLinkRoundId !== '0') {
+  if (isCustom) {
     if (!data.tbdValues.every((value) => ethers.BigNumber.from(value).gt(0))) {
       throw new InvalidParametersException('tbdValues must be positive numbers');
     }
@@ -197,7 +198,6 @@ export const droplinked_payment = async function (
       );
     }
 
-    const isCustom = data.tokenAddress && data.tokenAddress !== ZERO_ADDRESS;
 
     modalInterface.waiting(`The payment is custom? ${isCustom}`);
 
