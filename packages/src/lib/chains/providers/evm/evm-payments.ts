@@ -102,11 +102,18 @@ export const droplinked_payment = async function (
     throw new InvalidParametersException('Invalid receiver address found');
   }
 
-  if (!data.tbdValues.every((value) => ethers.BigNumber.from(value).gt(0))) {
-    throw new InvalidParametersException('tbdValues must be positive numbers');
+  data.chainLinkRoundId = data.chainLinkRoundId || '0';
+
+  if (data.chainLinkRoundId !== '0') {
+    if (!data.tbdValues.every((value) => ethers.BigNumber.from(value).gt(0))) {
+      throw new InvalidParametersException('tbdValues must be positive numbers');
+    }
+  } else {
+    if (!data.tbdValues.every((value) => (value as number) > 0)) {
+      throw new InvalidParametersException('tbdValues must be positive numbers');
+    }
   }
 
-  data.chainLinkRoundId = data.chainLinkRoundId || '0';
 
   const signer = provider.getSigner();
 
