@@ -20,6 +20,7 @@ import ky, { KyInstance } from 'ky';
 import { SolanaProvider } from './providers/solana/solana-provider';
 import { UnstoppableProvider } from './providers/unstoppable/unstoppable-provider';
 import { getShopInfo } from './dto/helpers/get-shop-info';
+import { XionProvider } from './providers/xion/xion-provider';
 export class DropWeb3 {
   private axiosInstance: KyInstance;
   private network: Network;
@@ -30,8 +31,8 @@ export class DropWeb3 {
         workingNetwork === Network.TESTNET
           ? 'https://apiv3dev.droplinked.com'
           : workingNetwork === Network.MAINNET
-            ? 'https://apiv3.droplinked.com'
-            : 'http://127.0.0.1',
+          ? 'https://apiv3.droplinked.com'
+          : 'http://127.0.0.1',
     });
     this.shopId = shopId;
     this.network = workingNetwork;
@@ -119,6 +120,11 @@ export class DropWeb3 {
       [Network.TESTNET]: new EVMProvider(Chain.BITLAYER, Network.TESTNET, true),
       [Network.DEV]: new EVMProvider(Chain.BITLAYER, Network.TESTNET, true),
     },
+    [Chain.XION]: {
+      [Network.MAINNET]: new XionProvider(Network.MAINNET),
+      [Network.TESTNET]: new XionProvider(Network.TESTNET),
+      [Network.DEV]: new XionProvider(Network.TESTNET),
+    },
   };
 
   async web3Instance(config: Web3ChainConfig): Promise<IChainProvider> {
@@ -126,7 +132,6 @@ export class DropWeb3 {
     const { modalInterface, preferredWallet } = config;
     let userAddress = '';
     let chain: Chain = Chain.ETH;
-
 
     if (config.method === Web3Actions.RECORD) {
       userAddress = config.userAddress;
@@ -171,9 +176,10 @@ export class DropWeb3 {
       shopContractAddress = res.shopContractAddress;
     }
 
-    console.log("Started with: ", {
-      nftContractAddress, shopContractAddress
-    })
+    console.log('Started with: ', {
+      nftContractAddress,
+      shopContractAddress,
+    });
     return (this.chainMapping[chain][network] as IChainProvider)
       ?.setAddress(toEthAddress(userAddress) || toEthAddress(''))
       .setModal(modalInterface || new defaultModal())
@@ -181,7 +187,7 @@ export class DropWeb3 {
       .setAxiosInstance(this.axiosInstance)
       .setShopId(this.shopId)
       .setNFTContractAddress(nftContractAddress || '')
-      .setShopContractAddress(shopContractAddress || '')
+      .setShopContractAddress(shopContractAddress || '');
   }
 
   async getWalletInfo() {

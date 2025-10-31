@@ -15,6 +15,7 @@ export enum Chain {
   REDBELLY = 'REDBELLY',
   UNSTOPPABLE = 'UNSTOPPABLE',
   BITLAYER = 'BITLAYER',
+  XION = 'XION',
 }
 
 export enum PaymentTokens {
@@ -35,7 +36,7 @@ export enum PaymentTokens {
 export enum Network {
   MAINNET,
   TESTNET,
-  DEV
+  DEV,
 }
 
 export enum ChainWallet {
