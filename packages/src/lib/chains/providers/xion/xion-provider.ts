@@ -81,15 +81,17 @@ export class XionProvider implements IChainProvider {
     throw new Error('Method not implemented.');
   }
   async recordProduct(productId: string): Promise<RecordResponse> {
-    const call = await this.axiosInstance.post('web3/record/xion', {
-      json: {
-        productId,
-      },
-    });
+    const web3TxId = (
+      (await this.axiosInstance.post('web3/record/xion', {
+        json: {
+          productId,
+        },
+      })) as any
+    ).txId;
     return {
       transactionHash: '',
       transactionHashUrl: '',
-      transactionId: '',
+      transactionId: web3TxId,
       productId: productId,
     };
   }
