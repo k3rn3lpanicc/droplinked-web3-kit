@@ -24,11 +24,21 @@ import {
 import { recordProduct } from './evm-record';
 import { ZERO_ADDRESS } from '../../dto/constants/chain-constants';
 import { DroplinkedChainConfig } from '../../dto/configs/chain.config';
-import { FieldNotFound, WalletNotFoundException, Web3CallbackFailed } from '../../dto/errors/chain-errors';
+import {
+  FieldNotFound,
+  WalletNotFoundException,
+  Web3CallbackFailed,
+} from '../../dto/errors/chain-errors';
 import { IWeb3Context } from '../../dto/interfaces/web3-context.interface';
 import { IChainProvider } from '../../dto/interfaces/chain-provider.interface';
 import { IDeployShop } from '../../dto/interfaces/deploy-shop.interface';
-import { getAirdropData, getCartData, getTransactionLink, updateHash, updateUris } from './evm.helpers';
+import {
+  getAirdropData,
+  getCartData,
+  getTransactionLink,
+  updateHash,
+  updateUris,
+} from './evm.helpers';
 import { IChainPayment } from '../../dto/interfaces/chain-payment.interface';
 import { droplinked_payment } from './evm-payments';
 import { ILoginResult } from '../../dto/interfaces/login-result.interface';
@@ -39,7 +49,12 @@ import { claimNFT } from './evm-claim-nfts';
 import { airdrop } from './evm-airdrop';
 import { TokenStandard } from '../../dto/interfaces/airdrop-token.interface';
 import { erc20ABI } from '../../dto/constants/chain-abis';
-import { startPayment, startRecord, transformProductData, web3Callback } from '../../dto/helpers/get-shop-info';
+import {
+  startPayment,
+  startRecord,
+  transformProductData,
+  web3Callback,
+} from '../../dto/helpers/get-shop-info';
 
 export class EVMProvider implements IChainProvider {
   chain: Chain = Chain.BINANCE;
@@ -72,8 +87,7 @@ export class EVMProvider implements IChainProvider {
   }
 
   getBaseUrl() {
-    if (this.network === Network.MAINNET)
-      return 'https://apiv3.droplinked.com';
+    if (this.network === Network.MAINNET) return 'https://apiv3.droplinked.com';
     else if (this.network === Network.TESTNET)
       return 'https://apiv3dev.droplinked.com';
 
@@ -228,7 +242,9 @@ export class EVMProvider implements IChainProvider {
     //   await changeChain(ethereum, this.chain, this.network);
     // }
     if (
-      String(accounts[0]).toLocaleLowerCase() !== _address.toLocaleLowerCase() && _address !== ''
+      String(accounts[0]).toLocaleLowerCase() !==
+        _address.toLocaleLowerCase() &&
+      _address !== ''
     ) {
       this.modalInterface.waiting(
         'Change your account based on the one you used to login...'
@@ -278,6 +294,12 @@ export class EVMProvider implements IChainProvider {
   }
 
   async walletLogin(): Promise<ILoginResult> {
+    if (this.wallet === ChainWallet.Metamask) {
+      if (!isMetamaskInstalled()) {
+        this.modalInterface.error('Metamask is not installed');
+        throw new WalletNotFoundException();
+      }
+    }
     const { address, signature, date, nonce } = await evmLogin(
       this.getWalletProvider(),
       this.chain,
@@ -296,14 +318,21 @@ export class EVMProvider implements IChainProvider {
       throw new Error('Shop contract address not set');
   }
 
-  async recordProduct(
-    productId: string
-  ): Promise<RecordResponse> {
-    const { productData, skuData } = await transformProductData(productId, this.axiosInstance);
+  async recordProduct(productId: string): Promise<RecordResponse> {
+    const { productData, skuData } = await transformProductData(
+      productId,
+      this.axiosInstance
+    );
     this.checkDeployment();
-    if (!this.shopId)
-      throw new FieldNotFound('shopId');
-    const txId = await startRecord(productId, skuData.map(s => s.skuID), this.shopId, this.chain, [], this.axiosInstance);
+    if (!this.shopId) throw new FieldNotFound('shopId');
+    const txId = await startRecord(
+      productId,
+      skuData.map((s) => s.skuID),
+      this.shopId,
+      this.chain,
+      [],
+      this.axiosInstance
+    );
     await this.handleWallet(this.address);
     await this.handleChain();
     const result = await recordProduct(
@@ -313,18 +342,30 @@ export class EVMProvider implements IChainProvider {
       skuData
     );
     await updateUris(txId, result.metadataUrls, this.axiosInstance);
-    await updateHash("record", txId, result.transactionHash, this.axiosInstance);
+    await updateHash(
+      'record',
+      txId,
+      result.transactionHash,
+      this.axiosInstance
+    );
     const callbackUrl = `${this.getBaseUrl()}/web3/record/callback/events/${txId}`;
-    const callbackResults = await web3Callback(result.transactionHash, this.chain, Network[this.network], callbackUrl);
+    const callbackResults = await web3Callback(
+      result.transactionHash,
+      this.chain,
+      Network[this.network],
+      callbackUrl
+    );
     if (!callbackResults) {
       throw new Web3CallbackFailed(`txHash: ${result.transactionHash}`);
     }
     return {
-      ...result, transactionId: txId, transactionHashUrl: getTransactionLink({
+      ...result,
+      transactionId: txId,
+      transactionHashUrl: getTransactionLink({
         blockchain: this.chain,
         transactionHash: result.transactionHash,
         isTestnet: this.network !== Network.MAINNET,
-      })
+      }),
     };
   }
 
@@ -351,13 +392,25 @@ export class EVMProvider implements IChainProvider {
 
   async payment(
     data: IPaymentInputs
-  ): Promise<{ transactionHash: string; cryptoAmount: any; orderID: string; transactionId: string; }> {
+  ): Promise<{
+    transactionHash: string;
+    cryptoAmount: any;
+    orderID: string;
+    transactionId: string;
+  }> {
     await this.handleWallet(this.address);
     await this.handleChain();
 
     const { orderID, paymentToken, paymentType } = data;
     if (!this.shopId) throw new FieldNotFound('shopId');
-    const txId = await startPayment(orderID, paymentToken, paymentType, this.address, this.shopId, this.axiosInstance);
+    const txId = await startPayment(
+      orderID,
+      paymentToken,
+      paymentType,
+      this.address,
+      this.shopId,
+      this.axiosInstance
+    );
     const paymentDetails = await getCartData(
       orderID,
       paymentToken,
@@ -373,9 +426,21 @@ export class EVMProvider implements IChainProvider {
       paymentData
     );
 
-    await updateHash("payment", txId, result.transactionHash, this.axiosInstance);
+    await updateHash(
+      'payment',
+      txId,
+      result.transactionHash,
+      this.axiosInstance
+    );
 
-    const callbackResults = await web3Callback(result.transactionHash, this.chain, Network[this.network], `${this.getBaseUrl()}/web3/payment/callback/${txId}/${result.transactionHash}`);
+    const callbackResults = await web3Callback(
+      result.transactionHash,
+      this.chain,
+      Network[this.network],
+      `${this.getBaseUrl()}/web3/payment/callback/${txId}/${
+        result.transactionHash
+      }`
+    );
     if (!callbackResults) {
       throw new Web3CallbackFailed(`txHash: ${result.transactionHash}`);
     }
@@ -384,12 +449,7 @@ export class EVMProvider implements IChainProvider {
   }
 
   async getPaymentData(orderID: string, paymentType: string, token: string) {
-    return await getCartData(
-      orderID,
-      token,
-      paymentType,
-      this.axiosInstance
-    );
+    return await getCartData(orderID, token, paymentType, this.axiosInstance);
   }
 
   async paymentWithToken(
