@@ -216,7 +216,11 @@ export class EVMProvider implements IChainProvider {
   async handleWallet(_address: string) {
     if (!isMetamaskInstalled()) {
       this.modalInterface.error('Metamask is not installed');
-      window.open('https://metamask.io/en-GB/download', '_blank');
+      window.open(
+        'https://metamask.io/en-GB/download',
+        '_blank',
+        'noopener,noreferrer'
+      );
       throw new WalletNotFoundException();
     }
     this.modalInterface.waiting('Getting accounts...');
@@ -298,7 +302,11 @@ export class EVMProvider implements IChainProvider {
     if (this.wallet === ChainWallet.Metamask) {
       if (!isMetamaskInstalled()) {
         this.modalInterface.error('Metamask is not installed');
-        window.open('https://metamask.io/en-GB/download', '_blank');
+        window.open(
+          'https://metamask.io/en-GB/download',
+          '_blank',
+          'noopener,noreferrer'
+        );
         throw new WalletNotFoundException();
       }
     }
