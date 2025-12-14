@@ -107,14 +107,17 @@ export const droplinked_payment = async function (
 
   if (isCustom) {
     if (!data.tbdValues.every((value) => ethers.BigNumber.from(value).gt(0))) {
-      throw new InvalidParametersException('tbdValues must be positive numbers');
+      throw new InvalidParametersException(
+        'tbdValues must be positive numbers'
+      );
     }
   } else {
     if (!data.tbdValues.every((value) => (value as number) > 0)) {
-      throw new InvalidParametersException('tbdValues must be positive numbers');
+      throw new InvalidParametersException(
+        'tbdValues must be positive numbers'
+      );
     }
   }
-
 
   const signer = provider.getSigner();
 
@@ -197,7 +200,6 @@ export const droplinked_payment = async function (
         modalInterface
       );
     }
-
 
     modalInterface.waiting(`The payment is custom? ${isCustom}`);
 
@@ -354,7 +356,6 @@ const skalePayment = async function (
     );
     return { transactionHash: tx.hash, cryptoAmount: data.totalPrice };
   } catch (error: unknown) {
-
     handleError(error);
   }
 };
@@ -368,6 +369,15 @@ function handleError(error: unknown): never {
     ) {
       throw new UserDeniedException();
     }
+
+    if (
+      error.message.includes('insufficient funds') ||
+      error.message.includes('gas * price + value') ||
+      (error as any).code === 'INSUFFICIENT_FUNDS'
+    ) {
+      throw new InsufficientBalanceException();
+    }
+
     throw error;
   } else {
     throw new Error('An unknown error occurred');

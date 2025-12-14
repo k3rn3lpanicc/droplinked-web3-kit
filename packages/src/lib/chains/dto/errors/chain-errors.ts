@@ -23,8 +23,7 @@ export class ShopError extends Error {
 /**
  * Base class for all wallet-related errors.
  */
-export class WalletError extends ChainError { }
-
+export class WalletError extends ChainError {}
 
 /**
  * Error thrown when unauthorized access is attempted.
@@ -158,7 +157,7 @@ export class UserDeniedException extends WalletError {
  */
 export class InsufficientBalanceException extends WalletError {
   constructor() {
-    super('Insufficient balance to cover the transaction cost');
+    super('Insufficient balance for the transaction');
   }
 }
 
