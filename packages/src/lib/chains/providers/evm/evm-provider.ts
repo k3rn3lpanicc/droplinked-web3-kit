@@ -50,11 +50,13 @@ import { airdrop } from './evm-airdrop';
 import { TokenStandard } from '../../dto/interfaces/airdrop-token.interface';
 import { erc20ABI } from '../../dto/constants/chain-abis';
 import {
+  deleteRecordTransaction,
   startPayment,
   startRecord,
   transformProductData,
   web3Callback,
 } from '../../dto/helpers/get-shop-info';
+import { IProductDetails, ISKUDetails } from 'packages/src/lib/web3';
 
 export class EVMProvider implements IChainProvider {
   chain: Chain = Chain.BINANCE;
@@ -328,13 +330,35 @@ export class EVMProvider implements IChainProvider {
       throw new Error('Shop contract address not set');
   }
 
+  private async getProductData(productId: string) {
+    if (!productId) {
+      throw new FieldNotFound('Product ID is required');
+    }
+    let productData: IProductDetails;
+    let skuData: ISKUDetails[] = [];
+    try {
+      const { productData: pd, skuData: sd } = await transformProductData(
+        productId,
+        this.axiosInstance
+      );
+      productData = pd;
+      skuData = sd;
+    } catch (e: any) {
+      throw new Error(`Failed to fetch product data: ${e}`);
+    }
+    if (!productData || skuData.length === 0) {
+      throw new Error('Product not found or no SKUs available');
+    }
+    return { productData, skuData };
+  }
+
   async recordProduct(productId: string): Promise<RecordResponse> {
-    const { productData, skuData } = await transformProductData(
-      productId,
-      this.axiosInstance
-    );
+    const { productData, skuData } = await this.getProductData(productId);
+
     this.checkDeployment();
     if (!this.shopId) throw new FieldNotFound('shopId');
+
+    // Start the record process by notifying backend to create a record entry
     const txId = await startRecord(
       productId,
       skuData.map((s) => s.skuID),
@@ -343,40 +367,47 @@ export class EVMProvider implements IChainProvider {
       [],
       this.axiosInstance
     );
-    await this.handleWallet(this.address);
-    await this.handleChain();
-    const result = await recordProduct(
-      this.getChainConfig(),
-      this.getContext(),
-      productData,
-      skuData
-    );
-    await updateUris(txId, result.metadataUrls, this.axiosInstance);
-    await updateHash(
-      'record',
-      txId,
-      result.transactionHash,
-      this.axiosInstance
-    );
-    const callbackUrl = `${this.getBaseUrl()}/web3/record/callback/events/${txId}`;
-    const callbackResults = await web3Callback(
-      result.transactionHash,
-      this.chain,
-      Network[this.network],
-      callbackUrl
-    );
-    if (!callbackResults) {
-      throw new Web3CallbackFailed(`txHash: ${result.transactionHash}`);
+    // from now on, if anything fails, we should delete the record entry or mark it as failed
+    try {
+      await this.handleWallet(this.address);
+      await this.handleChain();
+      const result = await recordProduct(
+        this.getChainConfig(),
+        this.getContext(),
+        productData,
+        skuData
+      );
+      await updateUris(txId, result.metadataUrls, this.axiosInstance);
+      await updateHash(
+        'record',
+        txId,
+        result.transactionHash,
+        this.axiosInstance
+      );
+      const callbackUrl = `${this.getBaseUrl()}/web3/record/callback/events/${txId}`;
+      const callbackResults = await web3Callback(
+        result.transactionHash,
+        this.chain,
+        Network[this.network],
+        callbackUrl
+      );
+      if (!callbackResults) {
+        throw new Web3CallbackFailed(`txHash: ${result.transactionHash}`);
+      }
+      return {
+        ...result,
+        transactionId: txId,
+        transactionHashUrl: getTransactionLink({
+          blockchain: this.chain,
+          transactionHash: result.transactionHash,
+          isTestnet: this.network !== Network.MAINNET,
+        }),
+      };
+    } catch (error: any) {
+      console.error('Error during recording process:', error);
+      await deleteRecordTransaction(txId, this.axiosInstance);
+      throw error;
     }
-    return {
-      ...result,
-      transactionId: txId,
-      transactionHashUrl: getTransactionLink({
-        blockchain: this.chain,
-        transactionHash: result.transactionHash,
-        isTestnet: this.network !== Network.MAINNET,
-      }),
-    };
   }
 
   setShopId(shopId: string): IChainProvider {
