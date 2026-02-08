@@ -56,7 +56,7 @@ import {
   transformProductData,
   web3Callback,
 } from '../../dto/helpers/get-shop-info';
-import { IProductDetails, ISKUDetails } from 'packages/src/lib/web3';
+import { IProductDetails, ISKUDetails } from '../../../web3';
 
 export class EVMProvider implements IChainProvider {
   chain: Chain = Chain.BINANCE;
