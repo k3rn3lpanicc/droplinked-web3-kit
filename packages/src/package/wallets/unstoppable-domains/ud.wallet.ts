@@ -86,12 +86,12 @@ export class UnstoppableDomainsWallet extends Web3Wallet {
       const authorization = await uauth.loginWithPopup();
       const result = {
         wallet: authorization.idToken.sub,
-        publicKey: authorization.idToken.wallet_address,
+        publicKey: authorization.idToken.wallet_address || '',
         signature: authorization.idToken.__raw,
-        nonce: authorization.idToken.nonce,
+        nonce: authorization.idToken.nonce || '',
         signedDate: '',
         type: 'UNSTOPPABLEDOMAIN',
-        address: authorization.idToken.wallet_address,
+        address: authorization.idToken.wallet_address || '',
       };
       return result;
       // eslint-disable-next-line @typescript-eslint/no-explicit-any

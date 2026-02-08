@@ -1,1 +1,1 @@
-export * from './lib/web3';
+export * from './package/index';
