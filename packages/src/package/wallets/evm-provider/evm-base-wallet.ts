@@ -58,19 +58,32 @@ export abstract class EVMBaseWallet extends Web3Wallet {
       this.stepizer.error('Provider Error', 'Provider not initialized');
       throw new ProviderException(this.name);
     }
-    this.stepizer.changeStep('Connecting to wallet...');
-    console.log(`Login on ${chain} ${network}`);
-    const addresses = await this.provider.request({
-      method: 'eth_requestAccounts',
-    });
+    try {
+      this.stepizer.changeStep('Connecting to wallet...');
+      console.log(`Login on ${chain} ${network}`);
+      const addresses = await this.provider.request({
+        method: 'eth_requestAccounts',
+      });
 
-    if (!Array.isArray(addresses) || addresses.length === 0) {
-      throw new ProviderException('Evm Wallet');
+      if (!Array.isArray(addresses) || addresses.length === 0) {
+        throw new ProviderException('Evm Wallet');
+      }
+
+      this.stepizer.success('Wallet connected');
+
+      return { address: addresses[0] };
+    } catch (e) {
+      console.error(e);
+      if (e instanceof UserDeniedException) {
+        this.stepizer.error('User denied the request', '');
+        throw e;
+      }
+      this.stepizer.error(
+        'An error occurred while connecting to the wallet',
+        ''
+      );
+      throw e;
     }
-
-    this.stepizer.success('Wallet connected');
-
-    return { address: addresses[0] };
   }
 
   async isWalletConnected(): Promise<boolean> {
@@ -163,7 +176,7 @@ export abstract class EVMBaseWallet extends Web3Wallet {
       const signer = provider.getSigner();
       const signature = await signer.signMessage(message);
 
-      modalInterface.changeStep('Authentication successful!');
+      modalInterface.success('Authentication successful!');
 
       return { address, signature, nonce, date: currentDate };
     } catch (err) {
