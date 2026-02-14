@@ -85,7 +85,7 @@ async function handleCustomTokenApproval(
     await approveTx.wait();
     modalInterface.changeStep('Token approval confirmed');
   } catch (error: unknown) {
-    handleError(error);
+    handleError(error, modalInterface);
   }
 }
 
@@ -288,7 +288,7 @@ export const droplinkedPayment = async function (
     modalInterface.success(`Payment Successful`);
     return { transactionHash: tx.hash, cryptoAmount: data.totalPrice };
   } catch (e: unknown) {
-    handleError(e);
+    handleError(e, modalInterface);
   }
 };
 
@@ -336,17 +336,18 @@ const skalePayment = async function (
     );
     return { transactionHash: tx.hash, cryptoAmount: data.totalPrice };
   } catch (error: unknown) {
-    handleError(error);
+    handleError(error, modalInterface);
   }
 };
 
-function handleError(error: unknown): never {
+function handleError(error: unknown, stepizer: Stepizer): never {
   if (error instanceof Error) {
     if (
       (error as any).code?.toString() === 'ACTION_REJECTED' ||
       error.message.includes('User denied') ||
       error.message.includes('User cancelled transaction')
     ) {
+      stepizer.error('Transaction rejected by user', 'User Denied');
       throw new UserDeniedException('Metamask*');
     }
 
@@ -355,11 +356,16 @@ function handleError(error: unknown): never {
       error.message.includes('gas * price + value') ||
       (error as any).code === 'INSUFFICIENT_FUNDS'
     ) {
+      stepizer.error(
+        'Insufficient balance to complete the transaction',
+        'Insufficient Balance'
+      );
       throw new InsufficientBalanceException();
     }
 
     throw error;
   } else {
+    stepizer.error('An unknown error occurred', 'Unknown Error');
     throw new Error('An unknown error occurred');
   }
 }
