@@ -130,7 +130,7 @@ export const droplinkedPayment = async function (
   }
 
   const signer = provider.getSigner();
-  const address = signer._address;
+  const address = await signer.getAddress();
 
   if (!data.tbdValues) {
     throw new InvalidParametersException(
