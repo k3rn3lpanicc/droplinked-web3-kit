@@ -315,7 +315,7 @@ export async function getPurchaseSignature(
 	networkName: string;
 }> {
 	const result = (await (
-		await axiosInstance.get(`/nfts/by-order?orderId=${orderId}&skuId=${skuId}`)
+		await axiosInstance.get(`nfts/by-order?orderId=${orderId}&skuId=${skuId}`)
 	)
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		.json()) as any;
