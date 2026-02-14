@@ -1,6 +1,6 @@
 {
   "name": "droplinked-web3-kit",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "dependencies": {
     "ethers": "^5.7.2",
     "ky": "^1.7.2",
