@@ -1,284 +1,197 @@
-# Droplinked Web3 Kit — Developer Guide 🚀
+# Droplinked Web3 Kit
 
----
+The official Web3 SDK for Droplinked, providing a unified interface for interacting with multiple blockchains (EVM, Solana, etc.), wallets, and Droplinked platform services. This library simplifies wallet connection, authentication, payments, NFT claiming, and product recording on-chain.
 
-## Table of Contents
+## Installation
 
-1. Overview  
-2. Core Concepts  
-3. Authentication (Login via Wallet)  
-   - Metamask | Phantom Wallet (Standard Login)  
-   - Unstoppable Domains Login  
-4. Recording Products on-chain  
-   - Record Procedure  
-   - Custom Errors  
-5. Payments  
-   - Payment Procedure  
-   - Supported Chains & Tokens  
-6. Example Flows (End-to-End)  
-7. Notes & Assumptions  
-8. Open Questions (please confirm)
-
----
-
-## 1) Overview
-
-**Droplinked Web3 Kit** exposes a single entry class `DropWeb3` configured with an environment `Network` (e.g., `TESTNET`, `MAINNET`) and a `shopId` (as shown in the examples). From that instance, you create a **provider** through `web3Instance(...)` that is specialized by `Web3Actions` such as `LOGIN`, `RECORD`, or `PAYMENT`. Subsequent methods (e.g., `walletLogin`, `unstoppableLogin`, `recordProduct`, `payment`) execute the corresponding flow.
-
----
-
-## 2) Core Concepts
-
-- **DropWeb3:** Root object created per environment + shopId.  
-- **Web3Actions:** Selects the high-level intent: `LOGIN`, `RECORD`, `PAYMENT`.  
-- **Chain & ChainWallet:** Choose the blockchain (e.g., `POLYGON`, `BINANCE`) and wallet (e.g., `Metamask`, `UnstoppableDomains`, `Phantom`) for the action.  
-- **Provider:** Returned by `web3Instance(...)`, it exposes the concrete method(s) for the chosen action (e.g., `walletLogin`, `unstoppableLogin`, `recordProduct`, `payment`).
-
----
-
-## 3) Authentication (Login via Wallet) 🔐
-
-### 3.1 Metamask (Standard Login)
-
-**Purpose:** Obtain user address and signature by prompting the user’s wallet.  
-**Flow:**  
-
-1) Instantiate `DropWeb3` with `Network` and token.  
-2) Create a `LOGIN` provider with your preferred wallet (`Metamask` | `Phantom`).  
-3) Call `walletLogin()`.
-
-**ChainWallets**
-
-```
-Metamask | CoinBase | CasperWallet (Deprecated) | Phantom | BaseSmartWallet | UnstoppableDomains
+```bash
+npm install droplinked-web3-kit
 ```
 
-**Chains**
+## Features
 
-```js
-export enum Chain {
-  CASPER = 'CASPER',
-  POLYGON = 'POLYGON',
-  BINANCE = 'BINANCE',
-  STACKS = 'STACKS',
-  XRPLSIDECHAIN = 'XRPLSIDECHAIN',
-  NEAR = 'NEAR',
-  SKALE = 'SKALE',
-  BASE = 'BASE',
-  LINEA = 'LINEA',
-  ETH = 'ETH',
-  SOLANA = 'SOLANA',
-  REDBELLY = 'REDBELLY',
-  UNSTOPPABLE = 'UNSTOPPABLE',
-  BITLAYER = 'BITLAYER',
+- **Multi-Chain Support**: Ethereum, Polygon, Binance Smart Chain, Base, Linea, Skale, Solana, Redbelly, Xion, and more.
+- **Multi-Wallet Support**: Metamask, Phantom, Trust Wallet, Unstoppable Domains, Xion.
+- **Unified API**: Consistent interface for all actions across different chains and wallets.
+- **Built-in Actions**: Login, Authentication, Payments, NFT Claims, Product Recording.
+
+## Getting Started
+
+### Initialization
+
+Import `DropWeb3` and `Network` to initialize the SDK. You must call `getProvider()` to initialize the wallet providers.
+
+```typescript
+import { DropWeb3, Network } from 'droplinked-web3-kit';
+
+// Initialize the SDK (Network.TESTNET or Network.MAINNET)
+const dropWeb3 = new DropWeb3(Network.TESTNET);
+
+// Initialize wallet providers and ready the SDK
+await dropWeb3.getProvider();
+```
+
+## Wallet Management
+
+### List Supported Wallets
+
+Get a list of all wallets supported by the SDK.
+
+```typescript
+const supportedWallets = dropWeb3.getSupportedWallets();
+console.log(supportedWallets);
+// Output: [{ walletName: 'Metamask', group: 'EVM' }, { walletName: 'Phantom', group: 'SOL' }, ...]
+```
+
+### Check Wallet Status
+
+Retrieve detailed information about all wallets, including installation status, connection status, and download links.
+
+```typescript
+const allWalletsInfo = await dropWeb3.getAllWallets();
+
+allWalletsInfo.forEach(wallet => {
+    console.log(`${wallet.walletName}: Installed=${wallet.isInstalled}, Connected=${wallet.isConnected}`);
+    if (!wallet.isInstalled) {
+        console.log(`Download here: ${wallet.installationLink.website}`);
+    }
+});
+```
+
+### Get Connected Wallets
+
+Get instances of currently connected wallet adapters.
+
+```typescript
+const connectedWallets = await dropWeb3.getConnectedWallets();
+```
+
+## Actions
+
+All actions are performed using the `DropWeb3` instance. Most actions require specifying the `wallet` (enum) and an `input` object.
+
+### Enums
+
+```typescript
+import { Wallets, Chains, PaymentTokens } from 'droplinked-web3-kit';
+```
+
+### 1. Login (Connect Wallet)
+
+Connects the specified wallet and retrieves the user's address.
+
+```typescript
+const response = await dropWeb3.login(Wallets.Metamask, {
+    chain: Chains.ETH // or Chains.POLYGON, Chains.SOLANA, etc.
+});
+
+console.log('User Address:', response.address);
+```
+
+**Unstoppable Domains Login:**
+
+```typescript
+const response = await dropWeb3.login(Wallets.UnstoppableDomains, {
+    chain: Chains.UNSTOPPABLE,
+    udClientId: 'YOUR_CLIENT_ID',
+    redirectUri: 'YOUR_REDIRECT_URI'
+});
+```
+
+### 2. Authentication (Sign Message)
+
+Requests the user to sign a message to prove ownership of the wallet. This is used for secure authentication with the Droplinked backend.
+
+```typescript
+const authResponse = await dropWeb3.auth(Wallets.Metamask, {
+    chain: Chains.ETH
+});
+
+console.log('Signature:', authResponse.signature);
+console.log('Message/Nonce:', authResponse.nonce);
+```
+
+### 3. Payment
+
+Process a crypto payment for an order.
+
+```typescript
+const paymentResponse = await dropWeb3.payment(Wallets.Metamask, {
+    chain: Chains.ETH,
+    shopId: 'SHOP_ID_FROM_BACKEND',
+    orderID: 'ORDER_ID_FROM_BACKEND',
+    paymentToken: PaymentTokens.ETH // or PaymentTokens.USDC, etc.
+});
+
+console.log('Transaction Hash:', paymentResponse.transactionHash);
+```
+
+### 4. Claim NFT
+
+Claim an NFT associated with a product (e.g., for digital twins or token-gated access).
+
+```typescript
+const claimResponse = await dropWeb3.claimNFT(Wallets.Metamask, {
+    orderId: 'ORDER_ID',
+    skuId: 'SKU_ID'
+});
+
+console.log('Claim Transaction:', claimResponse.transactionHash);
+```
+
+### 5. Record Product
+
+Record a product's details on-chain.
+
+```typescript
+const recordResponse = await dropWeb3.recordProduct(Wallets.Metamask, {
+    chain: Chains.POLYGON,
+    productId: 'PRODUCT_ID',
+    shopId: 'SHOP_ID'
+});
+
+console.log('Record Transaction:', recordResponse.transactionHash);
+```
+
+## Customization
+
+### Custom Stepizer (UI Feedback)
+
+You can provide a custom `Stepizer` to handle UI updates (loading states, success messages, errors) during async operations.
+
+```typescript
+import { Stepizer, DropWeb3, Network } from 'droplinked-web3-kit';
+
+class MyUIStepizer extends Stepizer {
+    async changeStep(description: string) {
+        console.log('UI Loading:', description);
+        // Update your UI loading state here
+    }
+    async error(error: string, description: string) {
+        console.error('UI Error:', error);
+        // Show error notification
+    }
+    async success(description: string) {
+        console.log('UI Success:', description);
+        // Show success notification
+    }
 }
+
+const dropWeb3 = new DropWeb3(Network.TESTNET, new MyUIStepizer("MyStepizer"));
 ```
 
-**Example:**
+## Supported Chains & Wallets
 
-```ts
-// Create web3 object
-const web3 = new DropWeb3(Network.TESTNET, shopId);
+### Chains
 
-// Create the chain provider for login
-const chainProvider = await web3.web3Instance({
-  method: Web3Actions.LOGIN,
-  preferredWallet: ChainWallet.Metamask,
-});
+- **EVM**: Ethereum, Polygon, Binance Smart Chain, Base, Linea, Skale, Redbelly, Bitlayer.
+- **Solana**: Solana Mainnet/Devnet.
+- **Cosmos/Other**: Xion.
 
-// Prompt wallet & get login result
-const loginData = await chainProvider.walletLogin();
+### Wallets
 
-console.log({
-  address: loginData.address,
-  date: loginData.date,
-  nonce: loginData.nonce,
-  signature: loginData.signature,
-});
-```
-
-**Expected fields:** `address`, `date`, `nonce`, `signature`.
-
-### 3.2 Unstoppable Domains Login
-
-**Purpose:** Authenticate with Unstoppable Domains using a UD key and redirect origin.  
-**Flow:**  
-
-1) Instantiate `DropWeb3`.  
-2) Create a `LOGIN` provider with `ChainWallet.UnstoppableDomains`.  
-3) Call `unstoppableLogin(udKey, origin)`.
-
-**Example:**
-
-```ts
-const web3 = new DropWeb3(Network.TESTNET, shopId);
-
-const chainProvider = await web3.web3Instance({
-  method: Web3Actions.LOGIN,
-  preferredWallet: ChainWallet.UnstoppableDomains,
-});
-
-const loginData = await chainProvider.unstoppableLogin(
-  'de81c772-62be-45ed-8d0b-103abfec2ab8', // UD Key
-  window.location.origin
-);
-
-console.log({ loginData });
-```
-
----
-
-## 4) Recording Products on-chain 🧾
-
-### 4.1 Record Procedure
-
-**Purpose:** Record a product to a specific blockchain for a given shop.  
-**Inputs (from your example):**
-
-- `blockchain` (string name matching `Chain[...]`)
-- `productId`
-- `accountAddress` (can be `''` to trigger wallet connect)
-- `shopId`
-- `Network` selection (TESTNET/MAINNET)
-- `preferredWallet` (e.g., `Metamask`)
-
-**Flow:**  
-
-1) Instantiate `DropWeb3` with environment and `shopId`.  
-2) Create a `RECORD` provider for the desired chain.  
-3) Call `recordProduct(productId)` and handle the response.
-
-**Example:**
-
-```ts
-const blockchain = "POLYGON";
-const productId = "your-product-id";
-const accountAddress = "user-wallet-address"; // empty string -> prompts wallet connect
-const shopId = "your-shop-id";
-
-const web3 = new DropWeb3(
-  appDevelopment ? Network.TESTNET : Network.MAINNET,
-  shopId
-);
-
-const provider = await web3.web3Instance({
-  method: Web3Actions.RECORD,
-  chain: Chain[blockchain],
-  preferredWallet: ChainWallet.Metamask,
-  userAddress: accountAddress, // if '', user is prompted to connect
-});
-
-let record: RecordResponse = await provider.recordProduct(productId);
-return record;
-```
-
-### 4.2 Custom Errors (import & check as needed)
-
-- `ChainNotImplementedException`  
-- `Unauthorized`  
-- `FieldNotFound` (missing `nftContractAddress`/`shopContractAddress`)  
-- `Web3CallbackFailed`  
-- `MetadataUploadFailedException`  
-- `WalletNotFoundException`  
-- `AccountAccessDeniedException`  
-- `NoAccountsFoundException`  
-- `SignatureRequestDeniedException`  
-- `ChainSwitchException`  
-- `UserDeniedException`  
-
-> Use these to provide user-friendly messages and remediation (e.g., ask to install wallet, approve access, switch network).
-
----
-
-## 5) Payments 💳
-
-### 5.1 Payment Procedure
-
-**Purpose:** Execute a crypto payment for an order using a specified token and chain.  
-**Inputs (from your example):**
-
-- `shopId`
-- `orderId`
-- `paymentToken` (enum)
-- `paymentType` (enum `Chain`)
-- `userAddress` (optional: empty string will prompt wallet connect)
-
-**Flow:**  
-
-1) Instantiate `DropWeb3` with environment and `shopId`.  
-2) Create a `PAYMENT` provider for the target chain.  
-3) Call `payment({ orderID, paymentToken, paymentType })`.
-
-**Example:**
-
-```ts
-import {
-  Chain,
-  ChainWallet,
-  DropWeb3,
-  Network,
-  PaymentTokens,
-  Web3Actions,
-} from 'droplinked-web3-kit';
-
-const shopId = '66d47d965744cb21dac659ab';
-const orderId = '5a4fc3e56134cb23cba014dc';
-const paymentMethod = 'USDC';
-const paymentType = 'BINANCE';
-
-const web3 = new DropWeb3(Network.TESTNET, shopId);
-
-const instance = await web3.web3Instance({
-  method: Web3Actions.PAYMENT,
-  chain: Chain[paymentType],
-  preferredWallet: ChainWallet.Metamask,
-  userAddress: '0xYourWalletAddressHere', // or '' to prompt connect
-});
-
-const result = await instance.payment({
-  orderID: orderId,
-  paymentToken: PaymentTokens[paymentMethod],
-  paymentType: Chain[paymentType],
-});
-
-console.log({
-  orderID: result.orderID,
-  cryptoAmount: result.cryptoAmount,
-  transactionHash: result.transactionHash,
-  transactionId: result.transactionId,
-});
-```
-
-**Returned fields:** typical payment metadata like `cryptoAmount`, `transactionHash`, `transactionId` (names based on your example).
-
-### 5.2 Supported Enums
-
-**Payment Tokens**
-
-```
-ETH | RBNT | SOL | USDC | USDT | MEW | BNB | MATIC | CSPR | PARAM | BDC | BTC
-```
-
-**Chains**
-
-```
-CASPER | POLYGON | BINANCE | STACKS | XRPLSIDECHAIN | NEAR | SKALE | BASE | LINEA | ETH | SOLANA | REDBELLY | UNSTOPPABLE | BITLAYER
-```
-
-Use `PaymentTokens[<TOKEN>]` and `Chain[<CHAIN>]` for type-safe invocation.
-
----
-
-## 6) Example Flows (End-to-End) 🧭
-
-### 6.1 Login → Record
-
-1) `LOGIN` via Metamask (`walletLogin`) to obtain `address`.  
-2) `RECORD` with `userAddress` set to the login address.  
-3) `recordProduct(productId)` and store the `RecordResponse` in your system.
-
-### 6.2 Login → Pay
-
-1) `LOGIN` to obtain `address`.  
-2) `PAYMENT` with `userAddress` or let it prompt the wallet.  
-3) `payment({ orderID, paymentToken, paymentType })`, then persist `transactionHash`/`transactionId`.
+- **Metamask** (EVM)
+- **Phantom** (Solana, Bitcoin, EVM)
+- **Trust Wallet** (EVM)
+- **Unstoppable Domains**
+- **Xion** (Email/Web2 Login)
