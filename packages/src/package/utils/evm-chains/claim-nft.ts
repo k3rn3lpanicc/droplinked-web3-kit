@@ -6,7 +6,7 @@ import { ClaimNFTInputs, DROPLINKED_MANAGER } from '../../types/claim';
 import { UserDeniedException } from '../../exceptions/wallet';
 import { Eip6963Provider } from '../../wallets/evm-provider/evm-provider';
 import { Chains, getChainByName, Network } from '../../chains/chains';
-import { ensureWalletOnChainFromConfig } from './utils';
+import { ensureWalletOnChainFromConfig, getTransactionLink } from './utils';
 import { KyInstance } from 'ky';
 import { Stepizer } from '../../steps/base-stepizer';
 import { getPurchaseSignature, sendClaim } from '../backend/api';
@@ -148,5 +148,13 @@ export async function claimNFT({
     context
   );
   await sendClaim(nftId, result.transactionHash, axiosInstance);
-  return result;
+  const transactionUrl = getTransactionLink({
+    blockchain: chain,
+    transactionHash: result.transactionHash,
+    isTestnet: network === Network.TESTNET,
+  });
+  return {
+    ...result,
+    transactionUrl,
+  };
 }
