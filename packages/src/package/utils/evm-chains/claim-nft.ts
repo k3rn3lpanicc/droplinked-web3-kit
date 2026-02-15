@@ -75,13 +75,17 @@ export async function doClaimNFT(
     try {
       const err = contract.interface.parseError(e.data);
       if (err.name === 'OwnableUnauthorizedAccount')
-        context.modalInterface.error(err.name, err.name);
+        context.modalInterface.error('Ownable Error', err.name);
       context.modalInterface.error(e, e);
       throw e;
     } catch (error) {
+      console.log(
+        'Could not parse error with ABI, showing generic error',
+        error
+      );
       modalInterface.error(
         `Unexpected error occurred`,
-        `An unexpected error occurred: ${error}`
+        `An unexpected error occurred, please try again. If the issue persists, contact support.`
       );
       throw error;
     }
@@ -105,8 +109,16 @@ export async function claimNFT({
 }) {
   const web3Provider = new ethers.providers.Web3Provider(provider, 'any');
   // Get purchase signature and shop contract address from backend
-  const { shopContractAddress, signature, networkName, nftId } =
+  const { shopContractAddress, signature, networkName, nftId, claimed } =
     await getPurchaseSignature(orderId, skuId, axiosInstance);
+
+  if (claimed) {
+    stepizer.error(
+      'Already Claimed',
+      'This NFT has already been claimed for this order.'
+    );
+    throw new Error('NFT already claimed');
+  }
   const chain = networkName as Chains;
 
   // Ensure wallet is on the correct chain

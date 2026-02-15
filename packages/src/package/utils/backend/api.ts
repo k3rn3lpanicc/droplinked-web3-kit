@@ -353,6 +353,7 @@ export async function getPurchaseSignature(
   shopContractAddress: string;
   networkName: string;
   nftId: string;
+  claimed: boolean;
 }> {
   const result = (await (
     await axiosInstance.get(`nfts/by-order?orderId=${orderId}&skuId=${skuId}`)
@@ -365,6 +366,7 @@ export async function getPurchaseSignature(
     shopContractAddress: result.shopContractAddress,
     networkName: result.networkName,
     nftId: result._id,
+    claimed: result.claimed,
   };
 }
 
