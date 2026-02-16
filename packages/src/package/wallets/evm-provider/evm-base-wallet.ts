@@ -74,10 +74,19 @@ export abstract class EVMBaseWallet extends Web3Wallet {
       return { address: addresses[0] };
     } catch (e) {
       console.error(e);
-      if (e instanceof UserDeniedException) {
-        this.stepizer.error('User denied the request', '');
-        throw e;
+
+      if (e instanceof Error) {
+        if (
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (e as any).code?.toString() === 'ACTION_REJECTED' ||
+          e.message.includes('User denied') ||
+          e.message.includes('User cancelled transaction')
+        ) {
+          this.stepizer.error('Transaction rejected by user', 'User Denied');
+          throw new UserDeniedException('Metamask*');
+        }
       }
+
       this.stepizer.error(
         'An error occurred while connecting to the wallet',
         ''
