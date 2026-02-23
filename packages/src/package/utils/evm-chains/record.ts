@@ -171,6 +171,7 @@ export async function recordProduct({
   network,
   stepizer,
   provider,
+  onShopDeployed,
 }: IRecordProduct & {
   network: Network;
   axiosInstance: KyInstance;
@@ -203,8 +204,10 @@ export async function recordProduct({
       nftContract: '',
       shopContractAddress: '',
     };
-    const { description, logo, name, url, deployedContracts } =
-      await getShopDeployInfo(shopId, axiosInstance);
+    const { description, logo, name, url } = await getShopDeployInfo(
+      shopId,
+      axiosInstance
+    );
     const { deployedNFTAddress, deployedShopAddress, transactionHash } =
       await deployEVMShop(chainConfig, context, {
         shopName: name,
@@ -212,24 +215,12 @@ export async function recordProduct({
         shopLogo: logo,
         shopDescription: description,
       });
-    const newDeployedContracts = [
-      ...(deployedContracts || []),
-      {
-        type: chain,
-        deployedShopAddress: deployedShopAddress,
-        transactionId: transactionHash,
-        deployedNFTAddress: deployedNFTAddress,
-        isCircle: false,
-        platform: 'DROPLINKED',
-        status: 'SUCCESS',
-      },
-    ];
-    console.log({ newDeployedContracts });
-    // TODO: Update backend with new shop info including deployed contracts
-    // TODO: But for that, we need the accessToken as inputs
-    // await axiosInstance.patch(`/shops/v2`, {
-    // 	json: newDeployedContracts,
-    // });
+
+    await onShopDeployed(
+      deployedShopAddress,
+      deployedNFTAddress,
+      transactionHash
+    );
 
     nftContractAddress = deployedNFTAddress;
     shopContractAddress = deployedShopAddress;

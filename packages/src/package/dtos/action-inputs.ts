@@ -6,6 +6,11 @@ export type IRecordProduct = {
   chain: Chains;
   productId: string;
   shopId: string;
+  onShopDeployed: (
+    shopContractAddress: string,
+    nftContractAddress: string,
+    transactionHash?: string
+  ) => Promise<void>;
 };
 
 export type IAuth =
