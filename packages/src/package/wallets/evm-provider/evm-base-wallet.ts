@@ -122,6 +122,7 @@ export abstract class EVMBaseWallet extends Web3Wallet {
     axiosInstance,
     shopId,
     network,
+    onShopDeployed,
   }: IRecordProduct & {
     network: Network;
     axiosInstance: KyInstance;
@@ -139,6 +140,7 @@ export abstract class EVMBaseWallet extends Web3Wallet {
       provider: this.provider,
       shopId,
       stepizer: this.stepizer,
+      onShopDeployed: onShopDeployed,
     });
   }
 
